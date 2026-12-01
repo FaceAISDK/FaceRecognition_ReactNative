@@ -1849,7 +1849,6 @@ PODS:
   - Yoga (0.0.0)
 
 DEPENDENCIES:
-  - FaceAISDK_Core (from `https://github.com/FaceAISDK/FaceAISDK_Core.git`, tag `2026.12.02`)
   - FBLazyVector (from `../../node_modules/react-native/Libraries/FBLazyVector`)
   - hermes-engine (from `../../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
   - RCTDeprecation (from `../../node_modules/react-native/ReactApple/Libraries/RCTFoundation/RCTDeprecation`)
@@ -1928,6 +1927,7 @@ DEPENDENCIES:
 
 SPEC REPOS:
   trunk:
+    - FaceAISDK_Core
     - GoogleDataTransport
     - GoogleMLKit
     - GoogleToolboxForMac
@@ -1943,9 +1943,6 @@ SPEC REPOS:
     - TensorFlowLiteSwift
 
 EXTERNAL SOURCES:
-  FaceAISDK_Core:
-    :git: https://github.com/FaceAISDK/FaceAISDK_Core.git
-    :tag: 2026.12.02
   FBLazyVector:
     :path: "../../node_modules/react-native/Libraries/FBLazyVector"
   hermes-engine:
@@ -2096,11 +2093,6 @@ EXTERNAL SOURCES:
   Yoga:
     :path: "../../node_modules/react-native/ReactCommon/yoga"
 
-CHECKOUT OPTIONS:
-  FaceAISDK_Core:
-    :git: https://github.com/FaceAISDK/FaceAISDK_Core.git
-    :tag: 2026.12.02
-
 SPEC CHECKSUMS:
   FaceAISDK_Core: 6e3f09291d2fa1bf0a1c43ac6d1ce1daa88b01f3
   FBLazyVector: c12d2108050e27952983d565a232f6f7b1ad5e69
@@ -2191,6 +2183,6 @@ SPEC CHECKSUMS:
   TensorFlowLiteSwift: 723fe42222815e72490c79feeff05305530de393
   Yoga: 772166513f9cd2d61a6251d0dacbbfaa5b537479
 
-PODFILE CHECKSUM: 3cd9d9e1cb9e3cde48d67536a7930b5c18c32b31
+PODFILE CHECKSUM: b6b086499625450d4fffa414162c2ad3540bc4f1
 
 COCOAPODS: 1.16.2

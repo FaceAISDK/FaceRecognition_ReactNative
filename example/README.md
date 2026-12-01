@@ -38,7 +38,7 @@ cd example
 - Ruby 4 环境下 `kconv` 缺失的兼容层
 - `bundle exec pod install --project-directory=ios`
 
-示例使用 CocoaPods 默认的库发行设置，保留 React Native 的 `react_native_post_install` 回调。
+示例通过 React Native 自动链接加载本地插件。CocoaPods 根据插件 podspec 锁定的版本，从公共 Specs 源解析 `FaceAISDK_Core`。Podfile 使用标准的 `react_native_post_install` 回调。
 
 在仓库根目录运行 `npm run test:ios` 可检查 CocoaPods 本地工程生成、宿主编译设置和旧版 Podfile 回调兼容性。测试使用本地依赖替身。
 

@@ -15,9 +15,6 @@ if linkage != nil
 end
 
 target 'FaceRN' do
-  # 强制指定 FaceAISDK_Core 的 git 源和 tag，确保与插件 podspec 声明的版本一致
-  pod 'FaceAISDK_Core', :git => 'https://github.com/FaceAISDK/FaceAISDK_Core.git', :tag => '2026.12.02'
-
   config = use_native_modules!
 
   use_react_native!(
@@ -27,23 +24,6 @@ target 'FaceRN' do
   )
 
   post_install do |installer|
-    # 1. 执行 React Native 标准的后置处理
-    react_native_post_install(
-      installer,
-      config[:reactNativePath],
-      :mac_catalyst_enabled => false
-    )
-
-    # 2. 统一所有 Target 的部署版本
-    installer.pods_project.build_configurations.each do |config|
-      config.build_settings["CLANG_ENABLE_MODULES"] = "YES"
-      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.5'
-    end
-
-    installer.pods_project.targets.each do |target|
-      target.build_configurations.each do |config|
-        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.5'
-      end
-    end
+    react_native_post_install(installer, config[:reactNativePath])
   end
 end
