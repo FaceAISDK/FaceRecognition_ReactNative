@@ -1,6 +1,8 @@
 import React from 'react';
+import {dependencies} from './package.json';
 import {
   Alert,
+  Button,
   NativeModules,
   PermissionsAndroid,
   Platform,
@@ -9,6 +11,7 @@ import {
   StatusBar,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 
@@ -26,9 +29,6 @@ import {
 
 // Reuse this ID for enrollment, verification, lookup, and deletion.
 const DEMO_FACE_ID = 'demo-user';
-// Set real data to enable these APIs; inserting a feature overwrites this ID.
-const DEMO_FACE_FEATURE = '';
-const DEMO_BASE64_IMAGE = '';
 // Shared settings for face verification and standalone liveness detection.
 const LIVENESS_OPTIONS = {
   livenessType: 1 as const,
@@ -47,7 +47,13 @@ const labels = {
     cameraDenied: 'Camera permission is required for this feature.',
     failed: 'failed',
     unknownError: 'Unknown error',
-    dataRequired: 'Set valid demo data in App.tsx before using this API.',
+    featureHint:
+      'Paste a 1024-character SDK feature. Import replaces the demo-user record.',
+    imageHint:
+      'Paste a Base64 face image without a data URL prefix. Import replaces the demo-user record.',
+    import: 'Import',
+    useEnrollment: 'Import last camera enrollment',
+    cancel: 'Cancel',
     enrollmentRequired:
       'First tap "Enroll face with camera" and confirm saving the face, then try verification again. Standalone liveness detection does not require enrollment.',
     enroll: 'Enroll face with camera',
@@ -67,7 +73,11 @@ const labels = {
     cameraDenied: '需要相机权限才能使用此功能',
     failed: '失败',
     unknownError: '未知错误',
-    dataRequired: '请先在 App.tsx 中配置真实演示数据。',
+    featureHint: '粘贴 SDK 生成的 1024 字符特征。导入会覆盖 demo-user 的记录。',
+    imageHint: '粘贴人脸图片的纯 Base64 字符串。导入会覆盖 demo-user 的记录。',
+    import: '导入',
+    useEnrollment: '使用本次相机录入的数据导入',
+    cancel: '取消',
     enrollmentRequired:
       '请先点击“相机录入人脸”并确认保存，再进行人脸比对。独立“活体检测”无需录入人脸。',
     enroll: '相机录入人脸',
@@ -88,8 +98,8 @@ type DemoAction = {
   labelKey: LabelKey;
   needsCamera?: boolean;
   needsEnrolledFace?: boolean;
-  input?: string;
-  run: () => Promise<FaceResult>;
+  input?: 'faceFeature' | 'faceBase64';
+  run: (value: string) => Promise<FaceResult>;
 };
 
 function readSystemLocale() {
@@ -135,13 +145,13 @@ const actions: DemoAction[] = [
   },
   {
     labelKey: 'sync',
-    input: DEMO_FACE_FEATURE,
-    run: () => insertFaceFeature(DEMO_FACE_ID, DEMO_FACE_FEATURE),
+    input: 'faceFeature',
+    run: value => insertFaceFeature(DEMO_FACE_ID, value),
   },
   {
     labelKey: 'imageEnroll',
-    input: DEMO_BASE64_IMAGE,
-    run: () => addFaceByImage(DEMO_FACE_ID, DEMO_BASE64_IMAGE),
+    input: 'faceBase64',
+    run: value => addFaceByImage(DEMO_FACE_ID, value),
   },
   {
     labelKey: 'remove',
@@ -179,16 +189,34 @@ function App() {
   // Module availability checks native linking, not the outcome of an SDK call.
   const pluginReady = isFaceAIModuleAvailable();
 
-  const runDemo = async (action: DemoAction) => {
+  const running = React.useRef(false);
+  const [busy, setBusy] = React.useState(false);
+  const [editing, setEditing] = React.useState<DemoAction | null>(null);
+  const [draft, setDraft] = React.useState('');
+  const enrollment = React.useRef<Pick<
+    FaceResult,
+    'faceFeature' | 'faceBase64'
+  > | null>(null);
+  const sample = editing?.input ? enrollment.current?.[editing.input] : '';
+  const canImport =
+    editing?.input === 'faceFeature'
+      ? draft.length === 1024
+      : Boolean(draft.trim());
+
+  const closeEditor = () => {
+    setEditing(null);
+    setDraft('');
+  };
+
+  const runDemo = async (action: DemoAction, value = '') => {
+    if (running.current) {
+      return;
+    }
+    running.current = true;
+    setBusy(true);
     const title = t(action.labelKey);
 
     try {
-      // Unconfigured imports must not overwrite a face already enrolled by camera.
-      if (action.input !== undefined && !action.input.trim()) {
-        Alert.alert(title, t('dataRequired'));
-        return;
-      }
-
       if (action.needsEnrolledFace) {
         const enrolledFace = await getFaceFeature(DEMO_FACE_ID);
         if (enrolledFace.code !== 1) {
@@ -203,13 +231,29 @@ function App() {
       }
 
       // SDK business failures are returned in code/message, not necessarily thrown.
-      const result = await action.run();
+      const result = await action.run(value);
+      if (result.code === 1) {
+        if (action.labelKey === 'enroll') {
+          enrollment.current = {
+            faceFeature: result.faceFeature,
+            faceBase64: result.faceBase64,
+          };
+        } else if (action.labelKey === 'remove') {
+          enrollment.current = null;
+        }
+        if (action.input) {
+          closeEditor();
+        }
+      }
       Alert.alert(title, formatResult(result));
     } catch (error) {
       Alert.alert(
         `${title} ${t('failed')}`,
         error instanceof Error ? error.message : t('unknownError'),
       );
+    } finally {
+      running.current = false;
+      setBusy(false);
     }
   };
 
@@ -220,11 +264,14 @@ function App() {
         backgroundColor={styles.container.backgroundColor}
       />
       <ScrollView
+        keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <Text style={styles.brand}>FACEAISDK</Text>
+          <Text style={styles.brand}>
+            FaceAISDK {dependencies['@faceaisdk/react-native-face-sdk']}
+          </Text>
           <Text style={styles.title}>{t('title')}</Text>
           <Text style={styles.subtitle}>{t('subtitle')}</Text>
         </View>
@@ -233,26 +280,60 @@ function App() {
           <Text style={styles.disconnected}>{t('disconnected')}</Text>
         )}
 
-        {actions.map((action, index) => (
-          <Pressable
-            key={action.labelKey}
-            accessibilityRole="button"
-            accessibilityLabel={t(action.labelKey)}
-            accessibilityState={{disabled: !pluginReady}}
-            disabled={!pluginReady}
-            onPress={() => runDemo(action)}
-            style={({pressed}) => [
-              styles.button,
-              pressed && styles.buttonPressed,
-              !pluginReady && styles.buttonDisabled,
-            ]}>
-            <Text style={styles.number}>
-              {String(index + 1).padStart(2, '0')}
+        {editing ? (
+          <View style={styles.editor}>
+            <Text style={styles.buttonText}>{t(editing.labelKey)}</Text>
+            <Text style={styles.subtitle}>
+              {t(editing.input === 'faceFeature' ? 'featureHint' : 'imageHint')}
             </Text>
-            <Text style={styles.buttonText}>{t(action.labelKey)}</Text>
-            <Text style={styles.arrow}>›</Text>
-          </Pressable>
-        ))}
+            <TextInput
+              accessibilityLabel={t(editing.labelKey)}
+              style={styles.input}
+              multiline
+              autoCapitalize="none"
+              autoCorrect={false}
+              value={draft}
+              onChangeText={setDraft}
+              editable={!busy}
+            />
+            <Button
+              title={t('import')}
+              disabled={busy || !canImport}
+              onPress={() => runDemo(editing, draft)}
+            />
+            {sample ? (
+              <Button
+                title={t('useEnrollment')}
+                disabled={busy}
+                onPress={() => runDemo(editing, sample)}
+              />
+            ) : null}
+            <Button title={t('cancel')} disabled={busy} onPress={closeEditor} />
+          </View>
+        ) : (
+          actions.map((action, index) => (
+            <Pressable
+              key={action.labelKey}
+              accessibilityRole="button"
+              accessibilityLabel={t(action.labelKey)}
+              accessibilityState={{disabled: !pluginReady || busy}}
+              disabled={!pluginReady || busy}
+              onPress={() =>
+                action.input ? setEditing(action) : runDemo(action)
+              }
+              style={({pressed}) => [
+                styles.button,
+                pressed && styles.buttonPressed,
+                (!pluginReady || busy) && styles.buttonDisabled,
+              ]}>
+              <Text style={styles.number}>
+                {String(index + 1).padStart(2, '0')}
+              </Text>
+              <Text style={styles.buttonText}>{t(action.labelKey)}</Text>
+              <Text style={styles.arrow}>›</Text>
+            </Pressable>
+          ))
+        )}
 
         <Text style={styles.footer}>{t('email')}</Text>
       </ScrollView>
@@ -294,6 +375,21 @@ const styles = StyleSheet.create({
     color: '#64748B',
     fontSize: 14,
     lineHeight: 22,
+  },
+  editor: {
+    backgroundColor: '#FFFFFF',
+    padding: 16,
+    gap: 12,
+    borderRadius: 16,
+  },
+  input: {
+    borderColor: '#94A3B8',
+    borderWidth: 1,
+    borderRadius: 8,
+    color: '#17243B',
+    height: 100,
+    padding: 10,
+    textAlignVertical: 'top',
   },
   disconnected: {
     color: '#B42318',

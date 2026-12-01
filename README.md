@@ -25,7 +25,7 @@
 Version `1.9.0` of [`@faceaisdk/react-native-face-sdk`](https://www.npmjs.com/package/@faceaisdk/react-native-face-sdk)
 updates the Android SDK to `2026.11.30` and iOS Core to `2026.12.02`.
 
-The demo on `main` pins SDK `1.8.0` and React Native `0.84.0`.
+The demo on `main` pins SDK `1.9.0` and React Native `0.84.0`.
 
 > **Physical devices required:** iOS **15.5+** or Android **API 24+**. Simulators are not supported.
 
@@ -68,6 +68,8 @@ and connect an unlocked iPhone.
 npm run ios
 ```
 
+React Native 0.84 requires Xcode 16.1 or later. The 1.9.0 iOS plugin passed arm64 Debug and Release compilation. Full app installation and face flows on iPhone are pending verification.
+
 The shared scheme runs **Release** by default, with JavaScript bundled.
 For **Debug**, start Metro with `npm start`, then use `npm run ios -- --mode Debug`.
 
@@ -85,15 +87,19 @@ It installs Release; tap the app icon to launch. The build log is saved to
 
 </details>
 
+## Try the demo
+
+Enroll with the camera and confirm saving, then query or verify `demo-user`. For feature or image imports, paste your data on the phone or use the last camera enrollment if it returned the required data. Successful imports overwrite this demo ID. Deleting the record also clears the in-memory enrollment sample.
+
 ## Environment & versions
 
 Node.js **22.11+** is required. Install Android components in **SDK Manager** and
 configure `ANDROID_HOME` or `android/local.properties`.
 
 <details>
-<summary><strong>View the verified demo toolchain and dependencies</strong></summary>
+<summary><strong>View the reference toolchain and pinned dependencies</strong></summary>
 
-| Component                 | Verified version                     |
+| Component                 | Version                              |
 | :------------------------ | :----------------------------------- |
 | Node.js / npm             | `26.0.0` / `11.12.1`                 |
 | React Native / CLI        | `0.84.0` / `20.2.0`                  |
@@ -102,8 +108,8 @@ configure `ANDROID_HOME` or `android/local.properties`.
 | Android SDK / Build Tools | `34` / `35.0.0`                      |
 | Android NDK / CMake       | `28.1.13356709` / `3.22.1`           |
 | Gradle wrapper            | `8.14.3` (included in the project)   |
-| Native SDK — Android      | `2026.10.29.meiju`                   |
-| Native SDK — iOS Core     | `2026.10.29`                         |
+| Native SDK — Android      | `2026.11.30`                         |
+| Native SDK — iOS Core     | `2026.12.02`                         |
 
 </details>
 

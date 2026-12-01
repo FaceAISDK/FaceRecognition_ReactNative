@@ -25,7 +25,7 @@
 [`@faceaisdk/react-native-face-sdk`](https://www.npmjs.com/package/@faceaisdk/react-native-face-sdk)
 `1.9.0` 将 Android SDK 升级为 `2026.11.30`，iOS Core 升级为 `2026.12.02`。
 
-`main` 分支的演示工程锁定 SDK `1.8.0` 和 React Native `0.84.0`。
+`main` 分支的演示工程锁定 SDK `1.9.0` 和 React Native `0.84.0`。
 
 > **请使用真机：** iOS **15.5+** 或 Android **API 24+**，不支持模拟器。
 
@@ -68,6 +68,8 @@ cd ios && pod install --deployment && cd ..
 npm run ios
 ```
 
+React Native 0.84 要求 Xcode 16.1 或更高。1.9.0 的 iOS 原生插件已通过 arm64 Debug 和 Release 编译，完整 App 安装及 iPhone 上的人脸流程仍待验证。
+
 共享 Scheme 默认运行 **Release**，已内置 JavaScript。
 需要 **Debug** 时，先执行 `npm start`，再执行 `npm run ios -- --mode Debug`。
 
@@ -85,15 +87,19 @@ npm run ios:legacy
 
 </details>
 
+## 体验演示流程
+
+先用相机录入并确认保存，再查询或比对 `demo-user`。导入特征或图片时，可以直接在手机上粘贴数据，也可以复用本次相机录入返回的相应数据。导入成功会覆盖这个演示 ID。删除记录时也会清除内存中的录入样本。
+
 ## 环境与版本
 
 Node.js 需 **22.11+**。Android 组件通过 **SDK Manager** 安装，并配置
 `ANDROID_HOME` 或 `android/local.properties`。
 
 <details>
-<summary><strong>展开演示工程已验证的工具链和依赖</strong></summary>
+<summary><strong>展开演示工程的参考工具链和锁定依赖</strong></summary>
 
-| 组件                      | 已验证版本                           |
+| 组件                      | 版本                                 |
 | :------------------------ | :----------------------------------- |
 | Node.js / npm             | `26.0.0` / `11.12.1`                 |
 | React Native / CLI        | `0.84.0` / `20.2.0`                  |
@@ -102,8 +108,8 @@ Node.js 需 **22.11+**。Android 组件通过 **SDK Manager** 安装，并配置
 | Android SDK / Build Tools | `34` / `35.0.0`                      |
 | Android NDK / CMake       | `28.1.13356709` / `3.22.1`           |
 | Gradle wrapper            | `8.14.3`（项目已自带）               |
-| Android 原生 SDK          | `2026.10.29.meiju`                   |
-| iOS Core                  | `2026.10.29`                         |
+| Android 原生 SDK          | `2026.11.30`                         |
+| iOS Core                  | `2026.12.02`                         |
 
 </details>
 

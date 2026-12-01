@@ -5,7 +5,7 @@
 This guide covers `@faceaisdk/react-native-face-sdk@1.9.0`, which includes
 Android SDK `2026.11.30` and iOS Core `2026.12.02`. Use physical devices.
 The package declares React >=18 and React Native >=0.71 peer dependencies.
-The demo on `main` pins SDK `1.8.0` with React 19.2.3 and React Native 0.84.0.
+The demo on `main` pins SDK `1.9.0` with React 19.2.3 and React Native 0.84.0.
 
 ## API index
 
@@ -463,7 +463,7 @@ export async function handleVerification(faceID: string) {
 - Rebuild after installing/upgrading the SDK; a Metro reload cannot link a native module.
 - Await the native result before opening another camera page; do not auto-retry cancelled or denied operations.
 - Verify with an enrolled ID; standalone liveness and image feature extraction are different operations.
-- On this demo, configure `DEMO_FACE_FEATURE` / `DEMO_BASE64_IMAGE` in [App.tsx](../App.tsx) before trying imports.
+- Use the import form to paste an SDK feature or a Base64 face image, or reuse data returned by a successful camera enrollment in this session. Both imports write to `demo-user`.
 - Validate real enrollment, verification, cancellation, permission rejection, and deletion on the target devices. Examples passing TypeScript checks do not exercise native algorithms.
 
 Update this guide alongside the plugin and native dependency versions.

@@ -267,10 +267,18 @@ if (ios) {
       'Install Xcode and select it with xcode-select. Verified with Xcode 26.6 (17F113).',
     );
     if (xcode) {
+      const version = /^Xcode (\d+)\.(\d+)/.exec(xcode);
+      const supported =
+        version &&
+        (Number(version[1]) > 16 ||
+          (Number(version[1]) === 16 && Number(version[2]) >= 1));
       report(
-        /^Xcode 26\.6\b/.test(xcode) ? 'OK' : 'WARN',
+        supported ? 'OK' : 'FAIL',
         'Xcode',
-        `${xcode.replace(/\n/g, ' / ')}; verified with 26.6 (17F113).`,
+        `${xcode.replace(
+          /\n/g,
+          ' / ',
+        )}; React Native 0.84 requires Xcode 16.1 or later.`,
       );
     }
     const pod = command(

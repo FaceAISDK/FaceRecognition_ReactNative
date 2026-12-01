@@ -1,6 +1,6 @@
 {
   "name": "faceaisdk-react-native-demo",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "private": true,
   "scripts": {
     "android": "react-native run-android --port 8765 --extra-params=\"--init-script gradle/dependency-mirrors.init.gradle\"",
@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@faceaisdk/react-native-face-sdk": "1.8.0",
+    "@faceaisdk/react-native-face-sdk": "1.9.0",
     "react": "19.2.3",
     "react-native": "0.84.0"
   },

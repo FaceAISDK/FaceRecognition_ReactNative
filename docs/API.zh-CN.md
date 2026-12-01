@@ -5,7 +5,7 @@
 本文对应 `@faceaisdk/react-native-face-sdk@1.9.0`，原生依赖为 Android SDK
 `2026.11.30` 和 iOS Core `2026.12.02`，需使用真机。
 包声明的 peer dependency 范围为 React >=18、React Native >=0.71。
-`main` 分支的演示工程锁定 SDK `1.8.0`、React 19.2.3 和 React Native 0.84.0。
+`main` 分支的演示工程锁定 SDK `1.9.0`、React 19.2.3 和 React Native 0.84.0。
 
 ## 接口目录
 
@@ -443,7 +443,7 @@ export async function handleVerification(faceID: string) {
 - 安装或升级插件后重新构建原生应用，Metro 刷新不能完成原生模块链接。
 - 等待原生操作结束后再打开下一个相机页面，不要对取消或拒绝权限自动重试。
 - 比对前先录入；独立活体与图片提取特征是不同操作。
-- 本 Demo 的导入菜单需先在 [App.tsx](../App.tsx) 配置 `DEMO_FACE_FEATURE` / `DEMO_BASE64_IMAGE`。
+- 导入菜单支持粘贴 SDK 特征或人脸图片 Base64，也可复用本次相机录入成功后返回的数据。两种导入都会写入 `demo-user`。
 - 在目标真机覆盖录入、比对、取消、权限拒绝、删除；示例通过 TypeScript 检查不代表运行了原生算法。
 
 升级插件和原生依赖时同步更新本文。

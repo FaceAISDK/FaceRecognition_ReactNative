@@ -1,9 +1,11 @@
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
-import {Alert} from 'react-native';
+import {Alert, Button, TextInput} from 'react-native';
 import {afterEach, beforeEach, expect, it, jest} from '@jest/globals';
 import {
   addFaceByImage,
+  addFaceBySDKCamera,
+  deleteFaceFeature,
   faceVerify,
   getFaceFeature,
   insertFaceFeature,
@@ -46,25 +48,86 @@ it('renders the Base64 face enrollment menu', async () => {
   );
 });
 
+const success = {
+  code: 1,
+  message: 'Success',
+  faceID: 'demo-user',
+  similarity: 0,
+  liveness: 0,
+  faceFeature: '',
+  faceBase64: '',
+};
+
 it.each([
-  {name: 'feature', index: 4},
-  {name: 'Base64 image', index: 5},
-])('blocks an unconfigured $name import', async ({index}) => {
-  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  {kind: 'feature', index: 4, value: 'x'.repeat(1024)},
+  {kind: 'image', index: 5, value: 'aW1hZ2U='},
+])('accepts $kind data from the screen', async ({index, value}) => {
+  jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  const api = index === 4 ? insertFaceFeature : addFaceByImage;
+  jest.mocked(api).mockResolvedValue(success);
   const tree = await renderDemo();
-  const button = menuButtons(tree)[index];
-  expect(button.props.disabled).toBe(false);
-
   await act(async () => {
-    await button.props.onPress();
+    await menuButtons(tree)[index].props.onPress();
   });
-
-  expect(alert).toHaveBeenCalledWith(
-    expect.any(String),
-    expect.stringContaining('App.tsx'),
+  const submit = () => tree.root.findAllByType(Button)[0];
+  expect(submit().props.disabled).toBe(true);
+  await act(async () =>
+    tree.root.findByType(TextInput).props.onChangeText(value),
   );
-  expect(insertFaceFeature).not.toHaveBeenCalled();
-  expect(addFaceByImage).not.toHaveBeenCalled();
+  expect(submit().props.disabled).toBe(false);
+  await act(async () => {
+    await submit().props.onPress();
+  });
+  expect(api).toHaveBeenCalledWith('demo-user', value);
+});
+
+it('reuses camera enrollment data and clears it after deletion', async () => {
+  jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  jest
+    .mocked(addFaceBySDKCamera)
+    .mockResolvedValue({
+      ...success,
+      faceFeature: 'x'.repeat(1024),
+      faceBase64: 'aW1hZ2U=',
+    });
+  jest.mocked(addFaceByImage).mockResolvedValue(success);
+  jest.mocked(deleteFaceFeature).mockResolvedValue(success);
+  const tree = await renderDemo();
+  const tap = (index: number) =>
+    act(async () => {
+      await menuButtons(tree)[index].props.onPress();
+    });
+  await tap(0);
+  await tap(5);
+  const buttons = () => tree.root.findAllByType(Button);
+  expect(buttons()).toHaveLength(3);
+  await act(async () => {
+    await buttons()[1].props.onPress();
+  });
+  expect(addFaceByImage).toHaveBeenCalledWith('demo-user', 'aW1hZ2U=');
+  await tap(6);
+  await tap(5);
+  expect(buttons()).toHaveLength(2);
+});
+
+it('waits for the current SDK call before accepting a second tap', async () => {
+  let finish!: (result: typeof success) => void;
+  jest.mocked(getFaceFeature).mockReturnValueOnce(
+    new Promise(resolve => {
+      finish = resolve;
+    }),
+  );
+  jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  const tree = await renderDemo();
+  const pressQuery = menuButtons(tree)[3].props.onPress;
+  await act(async () => {
+    const pending = pressQuery();
+    await pressQuery();
+    expect(getFaceFeature).toHaveBeenCalledTimes(1);
+    finish(success);
+    await pending;
+  });
+  expect(menuButtons(tree)[3].props.disabled).toBe(false);
 });
 
 it('still queries the enrolled face', async () => {

@@ -5,7 +5,7 @@ prepare_react_native_project!
 
 target 'FaceAISDK_RN' do
   # Keep the native SDK aligned with the npm plugin release.
-  pod 'FaceAISDK_Core', :git => 'https://github.com/FaceAISDK/FaceAISDK_Core.git', :tag => '2026.10.29'
+  pod 'FaceAISDK_Core', :git => 'https://github.com/FaceAISDK/FaceAISDK_Core.git', :tag => '2026.12.02'
 
   config = use_native_modules!
 
@@ -16,7 +16,5 @@ target 'FaceAISDK_RN' do
 
   post_install do |installer|
     react_native_post_install(installer, config[:reactNativePath], :mac_catalyst_enabled => false)
-
-    # SDK 1.8.0 automatically configures the TensorFlowLite modulemap and ABI.
   end
 end
