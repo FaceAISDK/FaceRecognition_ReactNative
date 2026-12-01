@@ -1,11 +1,11 @@
-# SDK 1.8.0 Integration & API
+# SDK 1.9.0 Integration & API
 
 [English](./API.md) | [中文](./API.zh-CN.md) · [Demo README](../README.md)
 
-This guide describes the published `@faceaisdk/react-native-face-sdk@1.8.0`:
-Android SDK `2026.10.29.meiju`, iOS Core `2026.10.29`. Use physical devices.
-The package declares React >=18 and React Native >=0.71 peer dependencies;
-this demo has been verified with React 19.2.3 and React Native 0.84.0.
+This guide covers `@faceaisdk/react-native-face-sdk@1.9.0`, which includes
+Android SDK `2026.11.30` and iOS Core `2026.12.02`. Use physical devices.
+The package declares React >=18 and React Native >=0.71 peer dependencies.
+The demo on `main` pins SDK `1.8.0` with React 19.2.3 and React Native 0.84.0.
 
 ## API index
 
@@ -21,29 +21,27 @@ this demo has been verified with React 19.2.3 and React Native 0.84.0.
 ## Install in your React Native project
 
 ```bash
-npm install --save-exact @faceaisdk/react-native-face-sdk@1.8.0
+npm install --save-exact @faceaisdk/react-native-face-sdk@1.9.0
 ```
 
 ### iOS
 
 1. Set the App deployment target and Podfile `platform :ios` to **15.5** or later.
-2. Set **App target → Build Settings → Build Libraries for Distribution**
-   (`BUILD_LIBRARY_FOR_DISTRIBUTION`) to **No** in both Debug and Release.
-3. Add camera usage text to `Info.plist`:
+2. Add a camera usage description to `Info.plist`.
 
 ```xml
 <key>NSCameraUsageDescription</key>
 <string>Camera access is required for face recognition and liveness detection.</string>
 ```
 
-4. Run `cd ios && pod install`, then rebuild the native app. Open `.xcworkspace`
+3. Run `cd ios && pod install`, then rebuild the native app. Open `.xcworkspace`
    and select your own Development Team for a signed device build.
 
-Autolinking loads the SDK podspec. Version 1.8.0 automatically configures the
-TensorFlowLite modulemap and TensorFlowLiteSwift ABI. Keep the existing
-`react_native_post_install`; no SDK-specific post-install call is required.
-The temporary TensorFlowLiteSwift workaround used with 1.7.4 can be removed.
-The SDK handles the iOS camera permission prompt.
+Autolinking loads the SDK podspec. For static libraries, the SDK exposes the
+TensorFlowLite modulemap to Swift. Keep the standard `react_native_post_install`
+callback. When upgrading, remove any SDK-specific `BUILD_LIBRARY_FOR_DISTRIBUTION`
+overrides, TensorFlowLiteSwift compiler flags, and legacy `faceaisdk_post_install`
+calls added for earlier versions. The SDK handles the iOS camera permission prompt.
 
 The demo additionally pins Core's Git tag in its Podfile. When upgrading it,
 update the npm version, Core tag, and both lockfiles together. To reproduce the
@@ -67,7 +65,7 @@ the plugin supplies its native Maven dependency. See the helper below for permis
 Use named imports from `@faceaisdk/react-native-face-sdk`. All seven business
 APIs return `Promise<FaceResult>`; `isFaceAIModuleAvailable` synchronously returns
 `boolean`. Call camera APIs while the app is in the foreground and await one
-operation before starting another. Android 1.8.0 stores one pending camera callback.
+operation before starting another. The Android bridge stores one pending camera callback.
 
 Use a stable, nonempty `faceID` such as `user-001`. It identifies a local record
 and is also used in image filenames: avoid path separators. Enrollment or insertion
@@ -116,7 +114,7 @@ export async function withSdkCamera<T>(call: () => Promise<T>): Promise<T> {
 
 The helper waits for the native callback before releasing the lock. A JavaScript
 `Promise.race` timeout does not cancel a native page; do not open another camera
-page until the existing operation has ended. SDK 1.8.0 exposes no cancellation API.
+page until the existing operation has ended. The SDK exposes no cancellation API.
 
 ## FaceResult
 
@@ -172,7 +170,7 @@ JavaScript invocation error can reject it: handle **both** the result code and `
 | `motionTypes`     | `string`           | `'1,2,3,4,5'`        | `'1,2,3,4,5'`            | Comma-separated motion IDs.                                                           |
 | `timeout`         | `number`           | `7`                  | `7`                      | Motion timeout in seconds; use a positive integer.                                    |
 | `steps`           | `number`           | `2`                  | `2`                      | Motion step count; use a positive integer appropriate for the selected motions.       |
-| `allowMultiFaces` | `boolean`          | `true`               | `true`                   | Android forwards it to the native SDK. **iOS 1.8.0 accepts but does not forward it.** |
+| `allowMultiFaces` | `boolean`          | `true`               | `true`                   | Android forwards it to the native SDK. iOS uses the Core default. |
 
 Liveness modes: `1` = motion, `2` = motion + color flash, `3` = color flash,
 `4` = silent only. The iOS camera implementation notes that modes 1–3 also
@@ -210,7 +208,7 @@ export function checkSdkLinking() {
 | --------------------- | --------------------------- | ------------------ | ---------------------------------------------------------------------------------------------- |
 | `faceID`              | `string`                    | Required           | Local ID to save; an existing record is overwritten on successful save.                        |
 | `options`             | `AddFaceBySDKCameraOptions` | Optional, `{}`     | Camera enrollment settings.                                                                    |
-| `options.mode`        | `1 \| 2`                    | `1`                | Native enrollment mode on Android. On iOS 1.8.0 it is reserved and does not change processing. |
+| `options.mode`        | `1 \| 2`                    | `1`                | Native enrollment mode on Android. iOS reserves this parameter for future use. |
 | `options.showConfirm` | `boolean`                   | `true`             | Show confirmation before saving the accepted face.                                             |
 
 Opens SDK camera enrollment. On `code === 1`, the feature has been saved locally;
@@ -413,7 +411,7 @@ export async function enrollFromImage(faceID: string, base64Image: string) {
 Deletes the local feature. The current bridge reports `code === 1` even when
 the ID did not exist; this is not an existence check. `faceID` is echoed,
 feature/image fields are empty, and scores are `0`.
-Android also attempts to delete that ID's enrollment cache image. iOS 1.8.0 removes
+Android also attempts to delete that ID's enrollment cache image. iOS removes
 the feature and `<faceID>_base64` UserDefaults entries, but does not delete the
 FaceImageManager image file here. Neither API promises to clear every verification
 or liveness image. Query again if your UI needs the post-deletion state.
@@ -468,5 +466,4 @@ export async function handleVerification(faceID: string) {
 - On this demo, configure `DEMO_FACE_FEATURE` / `DEMO_BASE64_IMAGE` in [App.tsx](../App.tsx) before trying imports.
 - Validate real enrollment, verification, cancellation, permission rejection, and deletion on the target devices. Examples passing TypeScript checks do not exercise native algorithms.
 
-This guide is maintained in `main/docs` for SDK 1.8.0. Update it alongside the
-plugin version and native dependency versions when upgrading.
+Update this guide alongside the plugin and native dependency versions.

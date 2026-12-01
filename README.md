@@ -19,11 +19,13 @@
 </p>
 
 <p align="center">
-  <code>SDK 1.8.0</code> &nbsp; <code>React Native 0.84.0</code>
+  <code>npm SDK 1.9.0</code>
 </p>
 
-The `main` branch demonstrates the published
-[`@faceaisdk/react-native-face-sdk`](https://www.npmjs.com/package/@faceaisdk/react-native-face-sdk) package.
+Version `1.9.0` of [`@faceaisdk/react-native-face-sdk`](https://www.npmjs.com/package/@faceaisdk/react-native-face-sdk)
+updates the Android SDK to `2026.11.30` and iOS Core to `2026.12.02`.
+
+The demo on `main` pins SDK `1.8.0` and React Native `0.84.0`.
 
 > **Physical devices required:** iOS **15.5+** or Android **API 24+**. Simulators are not supported.
 
@@ -89,7 +91,7 @@ Node.js **22.11+** is required. Install Android components in **SDK Manager** an
 configure `ANDROID_HOME` or `android/local.properties`.
 
 <details>
-<summary><strong>View the verified toolchain</strong></summary>
+<summary><strong>View the verified demo toolchain and dependencies</strong></summary>
 
 | Component                 | Verified version                     |
 | :------------------------ | :----------------------------------- |

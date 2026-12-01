@@ -19,11 +19,13 @@
 </p>
 
 <p align="center">
-  <code>SDK 1.8.0</code> &nbsp; <code>React Native 0.84.0</code>
+  <code>npm SDK 1.9.0</code>
 </p>
 
-`main` 是已发布 npm 插件
-[`@faceaisdk/react-native-face-sdk`](https://www.npmjs.com/package/@faceaisdk/react-native-face-sdk) 的演示工程。
+[`@faceaisdk/react-native-face-sdk`](https://www.npmjs.com/package/@faceaisdk/react-native-face-sdk)
+`1.9.0` 将 Android SDK 升级为 `2026.11.30`，iOS Core 升级为 `2026.12.02`。
+
+`main` 分支的演示工程锁定 SDK `1.8.0` 和 React Native `0.84.0`。
 
 > **请使用真机：** iOS **15.5+** 或 Android **API 24+**，不支持模拟器。
 
@@ -89,7 +91,7 @@ Node.js 需 **22.11+**。Android 组件通过 **SDK Manager** 安装，并配置
 `ANDROID_HOME` 或 `android/local.properties`。
 
 <details>
-<summary><strong>展开已验证的工具链</strong></summary>
+<summary><strong>展开演示工程已验证的工具链和依赖</strong></summary>
 
 | 组件                      | 已验证版本                           |
 | :------------------------ | :----------------------------------- |

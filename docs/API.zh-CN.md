@@ -1,11 +1,11 @@
-# SDK 1.8.0 接入与 API 文档
+# SDK 1.9.0 接入与 API 文档
 
 [English](./API.md) | [中文](./API.zh-CN.md) · [Demo README](../README.zh-CN.md)
 
-本文对应已发布的 `@faceaisdk/react-native-face-sdk@1.8.0`，原生依赖为 Android
-`2026.10.29.meiju`、iOS Core `2026.10.29`，需使用真机。
-包声明的 peer dependency 范围为 React >=18、React Native >=0.71；
-本示例已验证 React 19.2.3、React Native 0.84.0。
+本文对应 `@faceaisdk/react-native-face-sdk@1.9.0`，原生依赖为 Android SDK
+`2026.11.30` 和 iOS Core `2026.12.02`，需使用真机。
+包声明的 peer dependency 范围为 React >=18、React Native >=0.71。
+`main` 分支的演示工程锁定 SDK `1.8.0`、React 19.2.3 和 React Native 0.84.0。
 
 ## 接口目录
 
@@ -21,28 +21,26 @@
 ## 接入现有 React Native 工程
 
 ```bash
-npm install --save-exact @faceaisdk/react-native-face-sdk@1.8.0
+npm install --save-exact @faceaisdk/react-native-face-sdk@1.9.0
 ```
 
 ### iOS
 
 1. 将 App 最低部署版本及 Podfile 的 `platform :ios` 设为 **15.5** 或更高。
-2. 在 **App target → Build Settings → Build Libraries for Distribution** 中，
-   将 Debug、Release 的 `BUILD_LIBRARY_FOR_DISTRIBUTION` 都显式设为 **No**。
-3. 在 `Info.plist` 配置相机用途说明：
+2. 在 `Info.plist` 配置相机用途说明。
 
 ```xml
 <key>NSCameraUsageDescription</key>
 <string>需要使用相机进行人脸识别和活体检测。</string>
 ```
 
-4. 执行 `cd ios && pod install`，重新构建原生应用。打开 `.xcworkspace`，
+3. 执行 `cd ios && pod install`，重新构建原生应用。打开 `.xcworkspace`，
    真机签名时选择自己的 Development Team。
 
-Autolinking 会加载插件 podspec。1.8.0 自动补齐 TensorFlowLite modulemap 和
-TensorFlowLiteSwift ABI 配置，保留原有 `react_native_post_install` 即可，
-无需额外调用 SDK post-install 脚本。此前针对 1.7.4 添加的 TensorFlowLiteSwift
-临时配置可以移除。iOS 相机权限弹窗由 SDK 处理。
+Autolinking 会加载插件 podspec。使用静态库时，插件自动让 Swift 找到 TensorFlowLite
+的 modulemap。保留标准的 `react_native_post_install`。从旧版本升级时，可移除专为插件添加的
+`BUILD_LIBRARY_FOR_DISTRIBUTION` 覆盖、TensorFlowLiteSwift 编译参数和旧版
+`faceaisdk_post_install` 调用。iOS 相机权限弹窗由 SDK 处理。
 
 本 Demo 的 Podfile 额外固定了 Core Git tag，升级时须同步修改 npm 版本、Core tag
 及两个锁文件。**运行本 Demo** 按 README 使用 `npm ci` 和 `pod install --deployment`；
@@ -64,7 +62,7 @@ TensorFlowLiteSwift ABI 配置，保留原有 `react_native_post_install` 即可
 从 `@faceaisdk/react-native-face-sdk` 具名导入接口。七个业务接口均返回
 `Promise<FaceResult>`；`isFaceAIModuleAvailable` 同步返回 `boolean`。
 相机接口须在 App 前台调用，并等待当前操作结束后再发起下一个。
-Android 1.8.0 的原生桥接只保存一个待处理的相机回调。
+Android 原生桥接只保存一个待处理的相机回调。
 
 `faceID` 使用非空、稳定的字符串，例如 `user-001`。它既是本地记录键，也会用于图片
 文件名，避免使用路径分隔符。录入或写入同一 ID 会覆盖已有记录；录入、查询、比对、删除
@@ -110,7 +108,7 @@ export async function withSdkCamera<T>(call: () => Promise<T>): Promise<T> {
 ```
 
 辅助函数等原生回调后才释放调用锁。JavaScript 的 `Promise.race` 超时不等于关闭原生
-相机页面；前一次原生操作结束前不要再次打开相机。SDK 1.8.0 未提供取消接口。
+相机页面。前一次原生操作结束前不要再次打开相机。SDK 未提供取消接口。
 
 ## FaceResult
 
@@ -165,7 +163,7 @@ SDK 业务失败通常正常 resolve Promise；原生模块未链接或 JavaScri
 | `motionTypes`     | `string`           | `'1,2,3,4,5'`       | `'1,2,3,4,5'`           | 逗号分隔的动作 ID。                                          |
 | `timeout`         | `number`           | `7`                 | `7`                     | 动作超时，单位秒，使用正整数。                               |
 | `steps`           | `number`           | `2`                 | `2`                     | 动作步骤数，使用与动作配置相适应的正整数。                   |
-| `allowMultiFaces` | `boolean`          | `true`              | `true`                  | Android 透传至原生 SDK；**iOS 1.8.0 接收但未向 Core 传递**。 |
+| `allowMultiFaces` | `boolean`          | `true`              | `true`                  | Android 透传至原生 SDK。iOS 使用 Core 默认行为。 |
 
 活体类型：`1` 动作，`2` 动作+炫彩，`3` 炫彩，`4` 仅静默。
 iOS 相机实现注明 1–3 也包含静默检测。TypeScript 仅公开 1–4，不要传 `0` 来关闭活体。
@@ -200,7 +198,7 @@ export function checkSdkLinking() {
 | --------------------- | --------------------------- | ------------- | ------------------------------------------------------------ |
 | `faceID`              | `string`                    | 必填          | 保存特征的本地 ID，成功保存时覆盖同 ID 的已有记录。          |
 | `options`             | `AddFaceBySDKCameraOptions` | 可选，`{}`    | 相机录入配置。                                               |
-| `options.mode`        | `1 \| 2`                    | `1`           | Android 原生录入模式；iOS 1.8.0 为预留参数，不改变处理流程。 |
+| `options.mode`        | `1 \| 2`                    | `1`           | Android 原生录入模式。iOS 保留该参数供后续使用。 |
 | `options.showConfirm` | `boolean`                   | `true`        | 是否在保存采集到的人脸前显示确认操作。                       |
 
 打开 SDK 相机录入页面。`code === 1` 时特征已保存到本地，`faceFeature` 返回特征，
@@ -394,7 +392,7 @@ export async function enrollFromImage(faceID: string, base64Image: string) {
 
 删除本地特征。当前桥接在 ID 原本不存在时也返回 `code === 1`，不能用该结果判断此前
 是否有记录。`faceID` 回显，特征/图片字段为空，分数字段为 `0`。
-Android 还会尝试删除该 ID 的录入缓存图；iOS 1.8.0 删除特征及 `<faceID>_base64`
+Android 还会尝试删除该 ID 的录入缓存图。iOS 删除特征及 `<faceID>_base64`
 UserDefaults 项，此处不删除 FaceImageManager 保存的图片文件。两端均不承诺清理全部
 比对或活体图片。界面需要删除后的状态时，再次查询。
 
@@ -448,4 +446,4 @@ export async function handleVerification(faceID: string) {
 - 本 Demo 的导入菜单需先在 [App.tsx](../App.tsx) 配置 `DEMO_FACE_FEATURE` / `DEMO_BASE64_IMAGE`。
 - 在目标真机覆盖录入、比对、取消、权限拒绝、删除；示例通过 TypeScript 检查不代表运行了原生算法。
 
-本文在 `main/docs` 独立维护，适用于 SDK 1.8.0；升级插件和原生依赖时同步更新。
+升级插件和原生依赖时同步更新本文。
