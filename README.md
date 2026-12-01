@@ -8,7 +8,7 @@
 
 React Native offline face enrollment, verification, and liveness detection SDK. Supports iOS and Android. All functions run offline without the need for backend API services.
 
-The native dependencies are Android SDK `2026.11.30` and iOS Core `2026.12.02`.
+Version `1.9.0` updates the Android SDK to `2026.11.30` and iOS Core to `2026.12.02`.
 Android exposes the native SDK dependency through `api`. On iOS, CocoaPods builds
 the Core inference adapter against the app's TensorFlowLiteSwift dependency.
 
@@ -100,7 +100,7 @@ the face before calling `faceVerify`; standalone `livenessVerify` needs no enrol
 
 FaceAISDK 人脸识别、活体检测 React Native 原生插件，支持 iOS 和 Android 双端；所有功能无需后台 API 服务即可离线运行。
 
-原生依赖版本为 Android SDK `2026.11.30` 和 iOS Core `2026.12.02`。
+`1.9.0` 将 Android SDK 升级为 `2026.11.30`，iOS Core 升级为 `2026.12.02`。
 Android 通过 `api` 导出原生 SDK 依赖。iOS 由 CocoaPods 使用宿主 App 的
 TensorFlowLiteSwift 依赖编译 Core 的推理适配层。
 
