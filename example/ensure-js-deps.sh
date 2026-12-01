@@ -19,8 +19,18 @@ SDK_SCOPE_DIR="$EXAMPLE_NM/@faceaisdk"
 SDK_LINK="$SDK_SCOPE_DIR/react-native-face-sdk"
 LAYOUT_CHANGED=0
 
+virtualized_lists_dir() {
+  local nested="$REPO_DIR/node_modules/react-native/node_modules/@react-native/virtualized-lists"
+  if [ -f "$nested/package.json" ]; then
+    echo "$nested"
+  else
+    echo "$REPO_DIR/node_modules/@react-native/virtualized-lists"
+  fi
+}
+
 ensure_repo_dependencies() {
-  local virtualized_lists="$REPO_DIR/node_modules/@react-native/virtualized-lists"
+  local virtualized_lists
+  virtualized_lists="$(virtualized_lists_dir)"
 
   if [ -e "$REPO_DIR/node_modules/react-native/package.json" ] \
      && [ -e "$REPO_DIR/node_modules/metro/package.json" ] \
@@ -38,6 +48,7 @@ ensure_repo_dependencies() {
   echo "📦 仓库根目录依赖缺失，正在执行 npm install（含 react-native / metro 等）..."
   npm install --prefix "$REPO_DIR" --no-fund --no-audit
 
+  virtualized_lists="$(virtualized_lists_dir)"
   if [ ! -e "$virtualized_lists/index.js" ]; then
     echo "❌ @react-native/virtualized-lists 安装不完整，请检查 npm install 输出。"
     exit 1

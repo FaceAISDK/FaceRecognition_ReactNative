@@ -38,9 +38,11 @@ cd example
 - Ruby 4 环境下 `kconv` 缺失的兼容层
 - `bundle exec pod install --project-directory=ios`
 
-FaceAISDK 的 Swift / TensorFlowLite 兼容设置由 SDK podspec 自动处理，示例 Podfile 无需额外引入 `faceaisdk_post_install.rb` 或添加 SDK 的 `post_install` 调用。
+示例使用 CocoaPods 默认的库发行设置，保留 React Native 的 `react_native_post_install` 回调。
 
-在 iOS 开发环境中，可从仓库根目录运行 `npm run test:ios`，验证自动回调、旧配置兼容及 CocoaPods 本地工程生成。该测试复用示例的 Ruby gems，依赖 Pod 使用本地测试替身，无需下载 SDK。
+在仓库根目录运行 `npm run test:ios` 可检查 CocoaPods 本地工程生成、宿主编译设置和旧版 Podfile 回调兼容性。测试使用本地依赖替身。
+
+接入 `FaceAISDK_Core 2026.12.01` 后，原生插件已在 Xcode 15.2 下通过 arm64 Debug 和 Release 编译。React Native 0.84 示例要求 Xcode 16.1 或更高版本，完整 App 构建、签名安装以及 iPhone 上的录入、比对和活体检测仍待验证。
 
 ## 自动运行脚本
 

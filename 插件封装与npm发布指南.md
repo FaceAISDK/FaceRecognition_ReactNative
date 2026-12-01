@@ -2,13 +2,13 @@
 
 本指南面向插件的开发人员，介绍如何维护、联调测试以及向 npm 组织发布 `@faceaisdk/react-native-face-sdk`。
 
-## 1.8.0 版本信息
+## 当前开发分支的版本配置
 
 - npm 插件版本：`@faceaisdk/react-native-face-sdk@1.8.0`。
-- Android SDK：`api 'io.github.faceaisdk:Android:2026.10.29.meiju'`。
-- iOS SDK：`FaceAISDK_Core 2026.10.29`。
-- iOS 接入：自动补齐 TensorFlowLite modulemap，并为 TensorFlowLiteSwift 保持 library evolution ABI，无需手动调用 SDK 的 post-install 脚本。
-- 源码标签：`v1.8.0`，与插件 podspec 的 `s.source` 一致，需指向包含本次发布改动的 `dev` 提交。
+- Android SDK：`api 'io.github.faceaisdk:Android:2026.11.30'`。
+- iOS SDK：`FaceAISDK_Core 2026.12.01`。
+- iOS 接入使用 CocoaPods 默认的库发行设置。
+- 发布时使用与 `package.json` 版本对应的 `v<版本号>` 标签，指向该版本的发布提交，供 podspec 的 `s.source` 使用。
 
 ## 1. 目录结构
 
@@ -94,7 +94,7 @@ npm run release:verify
 2. 构建 `lib/` 发布产物
 3. 单元测试
 4. `npm pack --json`
-5. 校验 tarball 内必须包含 `package.json`、`lib/`、`src/`、Android 原生配置、iOS 原生源码、`ios/FaceAISDK/Localizable.xcstrings`、`ios/Resources/*.lproj/Localizable.strings`、podspec 和 post-install 脚本
+5. 校验 tarball 内必须包含 `package.json`、`lib/`、`src/`、Android 原生配置、iOS 原生源码、`ios/FaceAISDK/Localizable.xcstrings`、`ios/Resources/*.lproj/Localizable.strings`、podspec 和供旧版 Podfile 使用的兼容脚本
 
 该命令刻意不把 `.tgz` 安装到 `example/`，避免在 Example 下生成独立依赖树，导致 Metro / React Native 双实例问题。Example 始终保持 `file:..` 本地联调模式。
 
@@ -123,6 +123,5 @@ npm run publish:dry-run
 1. **版本规范 (SemVer)**：严格按照 `主版本号.次版本号.修订号` 进行递增（如 Bug 修复递增最后一位，新功能递增第二位）。
 2. **依赖隔离**：核心库如 `react` 和 `react-native` 必须放在 `peerDependencies` 中，严禁放入 `dependencies`。
 3. **原生代码变更**：修改 `ios/` 或 `android/` 原生桥接层代码后，必须引导使用者重新执行 `pod install` 并重新跑原生全量编译。
-4. **Xcode 15+ 编译兼容**：对于 Swift interface 校验错误，请查阅 `example/ios/Podfile` 中对 `TensorFlowLiteSwift` 及 `RCTSwiftUI` 注入 `-no-verify-emitted-module-interface` 的处理钩子。
-5. **iOS 多语言资源**：`ios/FaceAISDK/Localizable.xcstrings` 是编辑源；`ios/Resources/en.lproj/Localizable.strings` 和 `ios/Resources/zh-Hans.lproj/Localizable.strings` 是运行时资源。当前 Swift 代码使用 `NSLocalizedString`，因此 CocoaPods 必须打包 `.lproj/Localizable.strings`，否则运行到 iOS 后会只返回 key。
-6. **发布资源配置**：新增必须随包发布的原生资源后，需要同步检查 `package.json` 的 `files`、`react-native-face-sdk.podspec` 的 `s.resources`，以及 `scripts/verify-example-package.sh` 的必需文件列表。
+4. **iOS 多语言资源**：`ios/FaceAISDK/Localizable.xcstrings` 是编辑源；`ios/Resources/en.lproj/Localizable.strings` 和 `ios/Resources/zh-Hans.lproj/Localizable.strings` 是运行时资源。当前 Swift 代码使用 `NSLocalizedString`，因此 CocoaPods 必须打包 `.lproj/Localizable.strings`，否则运行到 iOS 后会只返回 key。
+5. **发布资源配置**：新增必须随包发布的原生资源后，需要同步检查 `package.json` 的 `files`、`react-native-face-sdk.podspec` 的 `s.resources`，以及 `scripts/verify-example-package.sh` 的必需文件列表。

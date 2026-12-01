@@ -17,7 +17,6 @@
   "dependencies": {
     "react": "19.2.3",
     "react-native": "0.84.0",
-    "@faceaisdk/react-native-face-sdk": "file:..",
-    "react-native-safe-area-context": "^5.5.2"
+    "@faceaisdk/react-native-face-sdk": "file:.."
   }
 }
