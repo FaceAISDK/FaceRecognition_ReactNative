@@ -4,9 +4,9 @@
 
 ## 当前开发分支的版本配置
 
-- npm 插件版本：`@faceaisdk/react-native-face-sdk@1.8.0`。
+- npm 插件版本：`@faceaisdk/react-native-face-sdk@1.9.0`。
 - Android SDK：`api 'io.github.faceaisdk:Android:2026.11.30'`。
-- iOS SDK：`FaceAISDK_Core 2026.12.01`。
+- iOS SDK：`FaceAISDK_Core 2026.12.02`。
 - iOS 接入使用 CocoaPods 默认的库发行设置。
 - 发布时使用与 `package.json` 版本对应的 `v<版本号>` 标签，指向该版本的发布提交，供 podspec 的 `s.source` 使用。
 
@@ -76,7 +76,7 @@ npm test             # 运行单元测试
 ```
 
 ### 2. 本地打包验证
-使用 `npm pack` 在本地生成 `.tgz` 压缩包（本版本为 `faceaisdk-react-native-face-sdk-1.8.0.tgz`）。该文件用于检查压缩包内是否包含必须的原生目录、打包产物（`lib/`）和配置：
+使用 `npm pack` 在本地生成 `.tgz` 压缩包（本版本为 `faceaisdk-react-native-face-sdk-1.9.0.tgz`）。该文件用于检查压缩包内是否包含必须的原生目录、打包产物（`lib/`）和配置：
 ```sh
 npm pack
 ```
@@ -101,9 +101,9 @@ npm run release:verify
 ### 3. 正式发布
 先执行下文的预览发布，确认所有检查通过。将本次发布改动提交到 `dev` 后，创建并推送与 podspec 一致的标签，再发布 npm 包：
 ```sh
-git tag v1.8.0
+git tag v1.9.0
 git push origin dev
-git push origin v1.8.0
+git push origin v1.9.0
 npm publish --access public
 ```
 *注：由于强制 2FA 安全策略，发布时请根据终端提示或使用 `--otp=xxxxxx` 参数输入手机验证码。*
