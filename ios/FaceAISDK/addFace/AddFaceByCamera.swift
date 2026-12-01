@@ -299,7 +299,7 @@ struct ConfirmAddFaceDialog: View {
         .frame(width: dialogWidth)
         .background(
             RoundedRectangle(cornerRadius: 26, style: .continuous)
-                .fill(Color(UIColor.systemBackground))
+                .fill(Color.white)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 26, style: .continuous)
@@ -307,5 +307,6 @@ struct ConfirmAddFaceDialog: View {
         )
         .shadow(color: Color.black.opacity(0.18), radius: 24, x: 0, y: 12)
         .accessibilityElement(children: .contain)
+        .environment(\.colorScheme, .light)
     }
 }
