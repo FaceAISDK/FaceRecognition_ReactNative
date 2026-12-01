@@ -115,8 +115,8 @@ Node.js 需 **22.11+**。Android 组件通过 **SDK Manager** 安装，并配置
 
 </details>
 
-插件已精确锁定版本。保留并提交 `package-lock.json`、`ios/Podfile.lock`；
-升级时同步调整插件、iOS Core tag 和两个锁文件。
+插件的 podspec 已锁定 iOS Core 版本。升级 npm 插件后，在 `ios/` 下运行
+`pod install`，并提交 `package-lock.json` 和 `ios/Podfile.lock`。
 
 ## 常见问题
 

@@ -43,10 +43,10 @@ callback. When upgrading, remove any SDK-specific `BUILD_LIBRARY_FOR_DISTRIBUTIO
 overrides, TensorFlowLiteSwift compiler flags, and legacy `faceaisdk_post_install`
 calls added for earlier versions. The SDK handles the iOS camera permission prompt.
 
-The demo additionally pins Core's Git tag in its Podfile. When upgrading it,
-update the npm version, Core tag, and both lockfiles together. To reproduce the
-**demo**, follow its README (`npm ci`, `pod install --deployment`); the installation
-command above is for adding the SDK to another project.
+CocoaPods resolves `FaceAISDK_Core` from the public Specs repository using the
+version in the plugin podspec. When upgrading an older demo, remove its
+`pod 'FaceAISDK_Core', :git => ...` line and run `pod install` in `ios/`.
+For a fresh checkout of this demo, follow the README and its committed lockfiles.
 
 ### Android
 

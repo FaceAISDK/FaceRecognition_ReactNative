@@ -42,9 +42,9 @@ Autolinking 会加载插件 podspec。使用静态库时，插件自动让 Swift
 `BUILD_LIBRARY_FOR_DISTRIBUTION` 覆盖、TensorFlowLiteSwift 编译参数和旧版
 `faceaisdk_post_install` 调用。iOS 相机权限弹窗由 SDK 处理。
 
-本 Demo 的 Podfile 额外固定了 Core Git tag，升级时须同步修改 npm 版本、Core tag
-及两个锁文件。**运行本 Demo** 按 README 使用 `npm ci` 和 `pod install --deployment`；
-上面的安装命令用于在其他工程中接入 SDK。
+CocoaPods 根据插件 podspec 指定的版本，从公共 Specs 源解析 `FaceAISDK_Core`。
+从旧版示例升级时，删除 Podfile 里的 `pod 'FaceAISDK_Core', :git => ...`，再到
+`ios/` 下执行 `pod install`。首次检出本示例时，按 README 使用已提交的锁文件安装。
 
 ### Android
 

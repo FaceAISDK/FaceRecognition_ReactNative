@@ -295,7 +295,6 @@ if (ios) {
         `${version || pod}; verified with 1.16.2.`,
       );
     }
-    const podfile = read('ios/Podfile');
     const podLock = read('ios/Podfile.lock');
     equal(
       'Locked iOS plugin',
@@ -307,14 +306,6 @@ if (ios) {
       const core = read(
         `node_modules/${sdkName}/react-native-face-sdk.podspec`,
       ).match(/dependency\s+['"]FaceAISDK_Core['"],\s*['"]([^'"]+)['"]/)?.[1];
-      equal(
-        'iOS Core Git tag',
-        podfile.match(
-          /pod ['"]FaceAISDK_Core['"].*:tag\s*=>\s*['"]([^'"]+)['"]/,
-        )?.[1],
-        core,
-        'Align ios/Podfile with the installed plugin podspec.',
-      );
       equal(
         'Locked iOS Core',
         podLock.match(/- FaceAISDK_Core \(([^)]+)\)/)?.[1],

@@ -115,8 +115,8 @@ configure `ANDROID_HOME` or `android/local.properties`.
 
 </details>
 
-The plugin version is pinned. Keep `package-lock.json` and `ios/Podfile.lock`
-committed; upgrade the plugin, iOS Core tag, and both lockfiles together.
+The npm plugin pins the iOS Core version in its podspec. After upgrading the
+plugin, run `pod install` in `ios/` and commit both lockfiles.
 
 ## Troubleshooting
 
