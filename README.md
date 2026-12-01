@@ -55,6 +55,8 @@ npm start
 npm run android
 ```
 
+The `1.9.0` arm64 Release build was tested on a Xiaomi 25098PN5AC using NDK `27.0.12077973`. The app launched, opened the feature import form, and returned to the home screen.
+
 ### iOS
 
 ```bash

@@ -55,6 +55,8 @@ npm start
 npm run android
 ```
 
+`1.9.0` 的 arm64 Release 包已在小米 25098PN5AC 上验证启动、打开特征导入表单和返回首页。本次构建使用 NDK `27.0.12077973`。
+
 ### iOS
 
 ```bash
